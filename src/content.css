@@ -1,0 +1,8 @@
+/*
+ * When the extension is toggled ON, the root <html> element gets the
+ * `hide-experimental-rust-api` class. Any element we tag with the
+ * `.her-experimental` class is then hidden.
+ */
+html.hide-experimental-rust-api .her-experimental {
+  display: none !important;
+}

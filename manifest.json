@@ -1,0 +1,34 @@
+{
+  "manifest_version": 3,
+  "name": "Rust Docs Extension",
+  "version": "1.0.0",
+  "author": "Vineel Kovvuri",
+  "description": "Enhances the Rust standard library documentation with quality-of-life improvements, including hiding experimental (unstable) APIs with a single click.",
+  "permissions": ["storage", "activeTab", "scripting"],
+  "host_permissions": [
+    "*://doc.rust-lang.org/*"
+  ],
+  "action": {
+    "default_title": "Rust Docs Extension",
+    "default_popup": "popup/popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "content_scripts": [
+    {
+      "matches": ["*://doc.rust-lang.org/*"],
+      "js": ["src/content.js"],
+      "css": ["src/content.css"],
+      "run_at": "document_start",
+      "all_frames": false
+    }
+  ]
+}

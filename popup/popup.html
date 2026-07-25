@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Rust Docs Extension</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <div class="wrap">
+      <h1>Rust Docs Extension</h1>
+
+      <div class="row">
+        <span class="label">Hide experimental items</span>
+        <label class="switch">
+          <input type="checkbox" id="toggle" />
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <p id="status" class="status">Loading…</p>
+
+      <p class="hint">
+        Hides items marked <span class="badge">Experimental</span> on
+        doc.rust-lang.org.
+      </p>
+    </div>
+
+    <script src="popup.js"></script>
+  </body>
+</html>
