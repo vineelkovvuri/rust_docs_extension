@@ -8,6 +8,8 @@ The extension bundles a set of quality-of-life improvements for browsing
 `doc.rust-lang.org`. **Hiding experimental (unstable) APIs** is one part of it —
 more features can be layered on over time, all controlled from a single popup.
 
+![Screenshot of the Rust Docs Extension](screenshot.jpg)
+
 ## Features
 
 ### Hide experimental APIs
@@ -66,4 +68,13 @@ popup/popup.html       Toggle UI
 popup/popup.css        Popup styling (light/dark aware)
 popup/popup.js         Reads/writes settings, shows item count
 icons/                 Toolbar icons (16/48/128)
+```
+
+## Package for publishing
+
+Create a ZIP archive (with `manifest.json` at the root) to upload to the Chrome
+Web Store. From the project root, run in PowerShell:
+
+```powershell
+Compress-Archive -Path manifest.json, README.md, icons, popup, src -DestinationPath rust_docs_extension.zip -Force
 ```

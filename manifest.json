@@ -3,7 +3,7 @@
   "name": "Rust Docs Extension",
   "version": "1.0.0",
   "author": "Vineel Kovvuri",
-  "description": "Enhances the Rust standard library documentation with quality-of-life improvements, including hiding experimental (unstable) APIs with a single click.",
+  "description": "Enhances Rust standard library docs with quality-of-life improvements, including hiding experimental (unstable) APIs in one click.",
   "permissions": ["storage", "activeTab", "scripting"],
   "host_permissions": [
     "*://doc.rust-lang.org/*"
