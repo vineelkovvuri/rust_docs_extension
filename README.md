@@ -38,6 +38,13 @@ containing the Rust `unsafe` keyword, such as
 The unsafe and experimental filters are independent. When both are enabled,
 both unsafe and experimental APIs are hidden.
 
+### Hide safe APIs
+
+Enable **Hide safe APIs** to show only declarations containing the Rust
+`unsafe` keyword. Safe API entries and their matching sidebar links are hidden.
+If both safe and unsafe filters are enabled, all classified API entries are
+hidden.
+
 ## Install (load unpacked)
 
 1. Open `chrome://extensions` in Chrome (or any Chromium browser).
@@ -50,7 +57,8 @@ both unsafe and experimental APIs are hidden.
 
 1. Open any page under `doc.rust-lang.org`.
 2. Click the extension icon.
-3. Toggle **Hide experimental items** or **Hide unsafe APIs** on/off.
+3. Toggle **Hide experimental items**, **Hide unsafe APIs**, or
+  **Hide safe APIs** on/off.
 
 Settings are remembered across pages and browser sessions (synced via
 `chrome.storage.sync`), so your preferences stay applied until you change them.
@@ -65,7 +73,7 @@ Settings are remembered across pages and browser sessions (synced via
   asynchronously (e.g. the sidebar).
 - `src/content.css` hides tagged elements only while the relevant toggle is on
   (the root `<html>` carries the corresponding filter class).
-- `popup/` provides the on/off switches and shows how many unsafe and
+- `popup/` provides the on/off switches and shows how many safe, unsafe, and
   experimental items are present on the current page.
 
 ## Files

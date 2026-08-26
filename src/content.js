@@ -22,8 +22,9 @@
  *       </details>
  *
  * The sidebar navigation and "All Items" page can also contain experimental
- * entries. This script tags experimental rows and unsafe API declarations,
- * then toggles filtering classes on <html> based on the stored settings.
+ * entries. This script tags experimental rows and classifies API declarations
+ * as safe or unsafe, then toggles filtering classes on <html> based on the
+ * stored settings.
  */
 (function () {
   "use strict";
@@ -34,6 +35,9 @@
   const UNSAFE_ROOT_CLASS = "hide-unsafe-rust-api";
   const UNSAFE_TAG_CLASS = "her-unsafe-api";
   const UNSAFE_STORAGE_KEY = "hideUnsafe";
+  const SAFE_ROOT_CLASS = "hide-safe-rust-api";
+  const SAFE_TAG_CLASS = "her-safe-api";
+  const SAFE_STORAGE_KEY = "hideSafe";
 
   const rootEl = document.documentElement;
 
@@ -45,6 +49,10 @@
 
   function setUnsafeHidden(hidden) {
     rootEl.classList.toggle(UNSAFE_ROOT_CLASS, !!hidden);
+  }
+
+  function setSafeHidden(hidden) {
+    rootEl.classList.toggle(SAFE_ROOT_CLASS, !!hidden);
   }
 
   // --- Detect and tag experimental items ---------------------------------
@@ -159,8 +167,9 @@
     });
   }
 
-  function tagUnsafeItems() {
+  function tagSafetyItems() {
     const unsafeAnchors = new Set();
+    const safeAnchors = new Set();
     const sections = document.querySelectorAll(ITEM_SECTION_SELECTOR);
 
     sections.forEach((section) => {
@@ -168,16 +177,19 @@
       const isUnsafe = /\bunsafe\b/.test(section.textContent || "");
 
       item.classList.toggle(UNSAFE_TAG_CLASS, isUnsafe);
+      item.classList.toggle(SAFE_TAG_CLASS, !isUnsafe);
 
-      if (isUnsafe && section.id) {
-        unsafeAnchors.add(section.id);
+      if (section.id) {
+        (isUnsafe ? unsafeAnchors : safeAnchors).add(section.id);
       }
     });
 
     document
-      .querySelectorAll(`.sidebar .${UNSAFE_TAG_CLASS}`)
+      .querySelectorAll(
+        `.sidebar .${UNSAFE_TAG_CLASS}, .sidebar .${SAFE_TAG_CLASS}`
+      )
       .forEach((item) => {
-        item.classList.remove(UNSAFE_TAG_CLASS);
+        item.classList.remove(UNSAFE_TAG_CLASS, SAFE_TAG_CLASS);
       });
 
     document.querySelectorAll(".sidebar a[href]").forEach((link) => {
@@ -190,6 +202,8 @@
 
       if (unsafeAnchors.has(anchor)) {
         item.classList.add(UNSAFE_TAG_CLASS);
+      } else if (safeAnchors.has(anchor)) {
+        item.classList.add(SAFE_TAG_CLASS);
       }
     });
   }
@@ -232,7 +246,7 @@
 
     tagSidebar(experimentalHrefs);
     tagSidebarAnchors(experimentalAnchors);
-    tagUnsafeItems();
+    tagSafetyItems();
   }
 
   // --- Observe DOM changes (sidebar loads asynchronously) ----------------
@@ -268,10 +282,15 @@
     // Read stored preference and apply immediately.
     try {
       chrome.storage.sync.get(
-        { [STORAGE_KEY]: false, [UNSAFE_STORAGE_KEY]: false },
+        {
+          [STORAGE_KEY]: false,
+          [UNSAFE_STORAGE_KEY]: false,
+          [SAFE_STORAGE_KEY]: false,
+        },
         (res) => {
           setHidden(res[STORAGE_KEY]);
           setUnsafeHidden(res[UNSAFE_STORAGE_KEY]);
+          setSafeHidden(res[SAFE_STORAGE_KEY]);
         }
       );
     } catch (e) {
@@ -291,6 +310,9 @@
       if (area === "sync" && changes[UNSAFE_STORAGE_KEY]) {
         setUnsafeHidden(changes[UNSAFE_STORAGE_KEY].newValue);
       }
+      if (area === "sync" && changes[SAFE_STORAGE_KEY]) {
+        setSafeHidden(changes[SAFE_STORAGE_KEY].newValue);
+      }
     });
 
     chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
@@ -302,7 +324,10 @@
         const unsafeCount = document.querySelectorAll(
           "details.her-unsafe-api, section.her-unsafe-api"
         ).length;
-        sendResponse({ experimentalCount, unsafeCount });
+        const safeCount = document.querySelectorAll(
+          "details.her-safe-api, section.her-safe-api"
+        ).length;
+        sendResponse({ experimentalCount, unsafeCount, safeCount });
       }
       return true;
     });
@@ -315,10 +340,15 @@
     // Also apply hide state ASAP to avoid a flash before DOMContentLoaded.
     try {
       chrome.storage.sync.get(
-        { [STORAGE_KEY]: false, [UNSAFE_STORAGE_KEY]: false },
+        {
+          [STORAGE_KEY]: false,
+          [UNSAFE_STORAGE_KEY]: false,
+          [SAFE_STORAGE_KEY]: false,
+        },
         (res) => {
           setHidden(res[STORAGE_KEY]);
           setUnsafeHidden(res[UNSAFE_STORAGE_KEY]);
+          setSafeHidden(res[SAFE_STORAGE_KEY]);
         }
       );
     } catch (e) {}

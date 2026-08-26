@@ -10,3 +10,7 @@ html.hide-experimental-rust-api .her-experimental {
 html.hide-unsafe-rust-api .her-unsafe-api {
   display: none !important;
 }
+
+html.hide-safe-rust-api .her-safe-api {
+  display: none !important;
+}

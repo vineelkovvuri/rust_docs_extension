@@ -2,16 +2,18 @@
 
 const STORAGE_KEY = "hideExperimental";
 const UNSAFE_STORAGE_KEY = "hideUnsafe";
+const SAFE_STORAGE_KEY = "hideSafe";
 
 const experimentalToggle = document.getElementById("experimental-toggle");
 const unsafeToggle = document.getElementById("unsafe-toggle");
+const safeToggle = document.getElementById("safe-toggle");
 const statusEl = document.getElementById("status");
 
 function setStatus(text) {
   statusEl.textContent = text;
 }
 
-// Ask the active tab's content script how many experimental items it found.
+// Ask the active tab's content script how many classified items it found.
 function refreshCount() {
   chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
     const tab = tabs[0];
@@ -30,8 +32,10 @@ function refreshCount() {
       }
       const experimentalCount = res.experimentalCount || 0;
       const unsafeCount = res.unsafeCount || 0;
+      const safeCount = res.safeCount || 0;
       setStatus(
-        `${unsafeCount} unsafe API${unsafeCount === 1 ? "" : "s"}, ` +
+        `${safeCount} safe API${safeCount === 1 ? "" : "s"}, ` +
+          `${unsafeCount} unsafe API${unsafeCount === 1 ? "" : "s"}, ` +
           `${experimentalCount} experimental item${experimentalCount === 1 ? "" : "s"}.`
       );
     });
@@ -40,10 +44,15 @@ function refreshCount() {
 
 // Load stored preference.
 chrome.storage.sync.get(
-  { [STORAGE_KEY]: false, [UNSAFE_STORAGE_KEY]: false },
+  {
+    [STORAGE_KEY]: false,
+    [UNSAFE_STORAGE_KEY]: false,
+    [SAFE_STORAGE_KEY]: false,
+  },
   (res) => {
     experimentalToggle.checked = !!res[STORAGE_KEY];
     unsafeToggle.checked = !!res[UNSAFE_STORAGE_KEY];
+    safeToggle.checked = !!res[SAFE_STORAGE_KEY];
     refreshCount();
   }
 );
@@ -57,6 +66,12 @@ experimentalToggle.addEventListener("change", () => {
 
 unsafeToggle.addEventListener("change", () => {
   chrome.storage.sync.set({ [UNSAFE_STORAGE_KEY]: unsafeToggle.checked }, () => {
+    refreshCount();
+  });
+});
+
+safeToggle.addEventListener("change", () => {
+  chrome.storage.sync.set({ [SAFE_STORAGE_KEY]: safeToggle.checked }, () => {
     refreshCount();
   });
 });
