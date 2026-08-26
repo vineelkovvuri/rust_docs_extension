@@ -6,3 +6,7 @@
 html.hide-experimental-rust-api .her-experimental {
   display: none !important;
 }
+
+html.hide-unsafe-rust-api .her-unsafe-api {
+  display: none !important;
+}

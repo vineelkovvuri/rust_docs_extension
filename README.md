@@ -29,6 +29,15 @@ Items marked with the `Experimental` badge are hidden on:
 It does **not** hide deprecated items (`Deprecation planned`), only experimental
 (unstable) ones.
 
+### Hide unsafe APIs
+
+Enable **Hide unsafe APIs** to remove method and associated-item declarations
+containing the Rust `unsafe` keyword, such as
+`pub const unsafe fn as_ref_unchecked`. Matching sidebar links are hidden too.
+
+The unsafe and experimental filters are independent. When both are enabled,
+both unsafe and experimental APIs are hidden.
+
 ## Install (load unpacked)
 
 1. Open `chrome://extensions` in Chrome (or any Chromium browser).
@@ -41,7 +50,7 @@ It does **not** hide deprecated items (`Deprecation planned`), only experimental
 
 1. Open any page under `doc.rust-lang.org`.
 2. Click the extension icon.
-3. Toggle the features you want (e.g. **Hide experimental items**) on/off.
+3. Toggle **Hide experimental items** or **Hide unsafe APIs** on/off.
 
 Settings are remembered across pages and browser sessions (synced via
 `chrome.storage.sync`), so your preferences stay applied until you change them.
@@ -51,12 +60,13 @@ Settings are remembered across pages and browser sessions (synced via
 - `src/content.js` scans the page for rustdoc markup (for example the badge
   `<span class="stab unstable">Experimental</span>`), then tags matching rows
   (the `<dt>` item, its paired `<dd>` description, sidebar `<li>`, etc.) with a
-  `her-experimental` class. A `MutationObserver` re-scans when rustdoc loads
-  content asynchronously (e.g. the sidebar).
+  `her-experimental` class. It also classifies method declarations by the
+  `unsafe` keyword. A `MutationObserver` re-scans when rustdoc loads content
+  asynchronously (e.g. the sidebar).
 - `src/content.css` hides tagged elements only while the relevant toggle is on
-  (the root `<html>` carries a `hide-experimental-rust-api` class).
-- `popup/` provides the on/off switches and shows how many experimental items
-  are present on the current page.
+  (the root `<html>` carries the corresponding filter class).
+- `popup/` provides the on/off switches and shows how many unsafe and
+  experimental items are present on the current page.
 
 ## Files
 

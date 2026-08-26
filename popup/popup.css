@@ -38,6 +38,10 @@ h1 {
   padding: 12px;
 }
 
+.row + .row {
+  margin-top: 8px;
+}
+
 .label {
   font-size: 13px;
   font-weight: 500;
@@ -65,6 +69,11 @@ h1 {
   padding: 0 5px;
   font-size: 10px;
   font-weight: 600;
+}
+
+.unsafe-badge {
+  background: #fbe4e4;
+  color: #9d2020;
 }
 
 /* Toggle switch */
@@ -122,5 +131,10 @@ input:checked + .slider::before {
   .badge {
     background: #4a3f00;
     color: #ffdf70;
+  }
+
+  .unsafe-badge {
+    background: #512626;
+    color: #ffb4b4;
   }
 }

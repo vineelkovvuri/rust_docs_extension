@@ -1,8 +1,10 @@
 "use strict";
 
 const STORAGE_KEY = "hideExperimental";
+const UNSAFE_STORAGE_KEY = "hideUnsafe";
 
-const toggle = document.getElementById("toggle");
+const experimentalToggle = document.getElementById("experimental-toggle");
+const unsafeToggle = document.getElementById("unsafe-toggle");
 const statusEl = document.getElementById("status");
 
 function setStatus(text) {
@@ -26,22 +28,35 @@ function refreshCount() {
         setStatus("Reload the docs page if nothing happens.");
         return;
       }
-      const n = res.count || 0;
-      const state = toggle.checked ? "hidden" : "shown";
-      setStatus(`${n} experimental item${n === 1 ? "" : "s"} on this page (${state}).`);
+      const experimentalCount = res.experimentalCount || 0;
+      const unsafeCount = res.unsafeCount || 0;
+      setStatus(
+        `${unsafeCount} unsafe API${unsafeCount === 1 ? "" : "s"}, ` +
+          `${experimentalCount} experimental item${experimentalCount === 1 ? "" : "s"}.`
+      );
     });
   });
 }
 
 // Load stored preference.
-chrome.storage.sync.get({ [STORAGE_KEY]: false }, (res) => {
-  toggle.checked = !!res[STORAGE_KEY];
-  refreshCount();
-});
+chrome.storage.sync.get(
+  { [STORAGE_KEY]: false, [UNSAFE_STORAGE_KEY]: false },
+  (res) => {
+    experimentalToggle.checked = !!res[STORAGE_KEY];
+    unsafeToggle.checked = !!res[UNSAFE_STORAGE_KEY];
+    refreshCount();
+  }
+);
 
 // Persist changes; content scripts react via chrome.storage.onChanged.
-toggle.addEventListener("change", () => {
-  chrome.storage.sync.set({ [STORAGE_KEY]: toggle.checked }, () => {
+experimentalToggle.addEventListener("change", () => {
+  chrome.storage.sync.set({ [STORAGE_KEY]: experimentalToggle.checked }, () => {
+    refreshCount();
+  });
+});
+
+unsafeToggle.addEventListener("change", () => {
+  chrome.storage.sync.set({ [UNSAFE_STORAGE_KEY]: unsafeToggle.checked }, () => {
     refreshCount();
   });
 });

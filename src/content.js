@@ -22,9 +22,8 @@
  *       </details>
  *
  * The sidebar navigation and "All Items" page can also contain experimental
- * entries. This script tags every experimental row (and its paired
- * description) with the `.her-experimental` class, and toggles the
- * `hide-experimental-rust-api` class on <html> based on the stored setting.
+ * entries. This script tags experimental rows and unsafe API declarations,
+ * then toggles filtering classes on <html> based on the stored settings.
  */
 (function () {
   "use strict";
@@ -32,6 +31,9 @@
   const ROOT_CLASS = "hide-experimental-rust-api";
   const TAG_CLASS = "her-experimental";
   const STORAGE_KEY = "hideExperimental";
+  const UNSAFE_ROOT_CLASS = "hide-unsafe-rust-api";
+  const UNSAFE_TAG_CLASS = "her-unsafe-api";
+  const UNSAFE_STORAGE_KEY = "hideUnsafe";
 
   const rootEl = document.documentElement;
 
@@ -39,6 +41,10 @@
 
   function setHidden(hidden) {
     rootEl.classList.toggle(ROOT_CLASS, !!hidden);
+  }
+
+  function setUnsafeHidden(hidden) {
+    rootEl.classList.toggle(UNSAFE_ROOT_CLASS, !!hidden);
   }
 
   // --- Detect and tag experimental items ---------------------------------
@@ -153,6 +159,41 @@
     });
   }
 
+  function tagUnsafeItems() {
+    const unsafeAnchors = new Set();
+    const sections = document.querySelectorAll(ITEM_SECTION_SELECTOR);
+
+    sections.forEach((section) => {
+      const item = section.closest("details.method-toggle") || section;
+      const isUnsafe = /\bunsafe\b/.test(section.textContent || "");
+
+      item.classList.toggle(UNSAFE_TAG_CLASS, isUnsafe);
+
+      if (isUnsafe && section.id) {
+        unsafeAnchors.add(section.id);
+      }
+    });
+
+    document
+      .querySelectorAll(`.sidebar .${UNSAFE_TAG_CLASS}`)
+      .forEach((item) => {
+        item.classList.remove(UNSAFE_TAG_CLASS);
+      });
+
+    document.querySelectorAll(".sidebar a[href]").forEach((link) => {
+      const href = link.getAttribute("href");
+      if (!href) return;
+      const hashIndex = href.indexOf("#");
+      if (hashIndex === -1) return;
+      const anchor = href.slice(hashIndex + 1);
+      const item = link.closest("li") || link;
+
+      if (unsafeAnchors.has(anchor)) {
+        item.classList.add(UNSAFE_TAG_CLASS);
+      }
+    });
+  }
+
   function scanAndTag() {
     const badges = document.querySelectorAll(".stab.unstable");
     const experimentalHrefs = new Set();
@@ -191,6 +232,7 @@
 
     tagSidebar(experimentalHrefs);
     tagSidebarAnchors(experimentalAnchors);
+    tagUnsafeItems();
   }
 
   // --- Observe DOM changes (sidebar loads asynchronously) ----------------
@@ -225,9 +267,13 @@
   function init() {
     // Read stored preference and apply immediately.
     try {
-      chrome.storage.sync.get({ [STORAGE_KEY]: false }, (res) => {
-        setHidden(res[STORAGE_KEY]);
-      });
+      chrome.storage.sync.get(
+        { [STORAGE_KEY]: false, [UNSAFE_STORAGE_KEY]: false },
+        (res) => {
+          setHidden(res[STORAGE_KEY]);
+          setUnsafeHidden(res[UNSAFE_STORAGE_KEY]);
+        }
+      );
     } catch (e) {
       // storage may be unavailable in some contexts; default to visible.
     }
@@ -242,15 +288,21 @@
       if (area === "sync" && changes[STORAGE_KEY]) {
         setHidden(changes[STORAGE_KEY].newValue);
       }
+      if (area === "sync" && changes[UNSAFE_STORAGE_KEY]) {
+        setUnsafeHidden(changes[UNSAFE_STORAGE_KEY].newValue);
+      }
     });
 
     chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
       if (msg && msg.type === "HER_GET_COUNT") {
         scanAndTag();
-        const count = document.querySelectorAll(
+        const experimentalCount = document.querySelectorAll(
           "dt.her-experimental, li.her-experimental, .item-row.her-experimental, details.her-experimental, section.her-experimental"
         ).length;
-        sendResponse({ count });
+        const unsafeCount = document.querySelectorAll(
+          "details.her-unsafe-api, section.her-unsafe-api"
+        ).length;
+        sendResponse({ experimentalCount, unsafeCount });
       }
       return true;
     });
@@ -262,9 +314,13 @@
     document.addEventListener("DOMContentLoaded", init, { once: true });
     // Also apply hide state ASAP to avoid a flash before DOMContentLoaded.
     try {
-      chrome.storage.sync.get({ [STORAGE_KEY]: false }, (res) => {
-        setHidden(res[STORAGE_KEY]);
-      });
+      chrome.storage.sync.get(
+        { [STORAGE_KEY]: false, [UNSAFE_STORAGE_KEY]: false },
+        (res) => {
+          setHidden(res[STORAGE_KEY]);
+          setUnsafeHidden(res[UNSAFE_STORAGE_KEY]);
+        }
+      );
     } catch (e) {}
   } else {
     init();
