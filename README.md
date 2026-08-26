@@ -73,8 +73,9 @@ Settings are remembered across pages and browser sessions (synced via
   asynchronously (e.g. the sidebar).
 - `src/content.css` hides tagged elements only while the relevant toggle is on
   (the root `<html>` carries the corresponding filter class).
-- `popup/` provides the on/off switches and shows how many safe, unsafe, and
-  experimental items are present on the current page.
+- `popup/` provides the on/off switches and a page summary covering safe and
+  unsafe APIs, methods, free functions, inherent and trait implementations,
+  auto and blanket implementations, and experimental items when present.
 
 ## Files
 

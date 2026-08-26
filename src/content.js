@@ -327,7 +327,44 @@
         const safeCount = document.querySelectorAll(
           "details.her-safe-api, section.her-safe-api"
         ).length;
-        sendResponse({ experimentalCount, unsafeCount, safeCount });
+        const methods = Array.from(document.querySelectorAll("section.method"));
+        const functionRows = Array.from(
+          new Set(
+            Array.from(document.querySelectorAll("a.fn"))
+              .map((link) => link.closest("dt"))
+              .filter(Boolean)
+          )
+        );
+        const countImplementations = (listId) => {
+          const list = document.getElementById(listId);
+          return list ? list.querySelectorAll("section.impl").length : 0;
+        };
+
+        sendResponse({
+          experimentalCount,
+          unsafeCount,
+          safeCount,
+          methodCount: methods.length,
+          unsafeMethodCount: methods.filter((method) =>
+            /\bunsafe\b/.test(method.textContent || "")
+          ).length,
+          functionCount: functionRows.length,
+          unsafeFunctionCount: functionRows.filter((row) =>
+            row.querySelector('sup[title="unsafe function"]')
+          ).length,
+          inherentImplementationCount: countImplementations(
+            "implementations-list"
+          ),
+          traitImplementationCount: countImplementations(
+            "trait-implementations-list"
+          ),
+          autoTraitImplementationCount: countImplementations(
+            "synthetic-implementations-list"
+          ),
+          blanketImplementationCount: countImplementations(
+            "blanket-implementations-list"
+          ),
+        });
       }
       return true;
     });

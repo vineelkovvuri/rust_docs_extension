@@ -8,9 +8,75 @@ const experimentalToggle = document.getElementById("experimental-toggle");
 const unsafeToggle = document.getElementById("unsafe-toggle");
 const safeToggle = document.getElementById("safe-toggle");
 const statusEl = document.getElementById("status");
+const summaryEl = document.getElementById("summary");
 
 function setStatus(text) {
   statusEl.textContent = text;
+  statusEl.hidden = false;
+  summaryEl.hidden = true;
+}
+
+function addSummaryRow(label, value) {
+  const row = document.createElement("div");
+  row.className = "summary-row";
+
+  const term = document.createElement("dt");
+  term.textContent = label;
+  const description = document.createElement("dd");
+  description.textContent = value;
+
+  row.append(term, description);
+  summaryEl.append(row);
+}
+
+function renderSummary(summary) {
+  summaryEl.replaceChildren();
+
+  const safeCount = summary.safeCount || 0;
+  const unsafeCount = summary.unsafeCount || 0;
+  if (safeCount || unsafeCount) {
+    addSummaryRow("Safety", `${safeCount} safe / ${unsafeCount} unsafe`);
+  }
+
+  if (summary.methodCount) {
+    addSummaryRow(
+      "Methods",
+      `${summary.methodCount} total / ${summary.unsafeMethodCount || 0} unsafe`
+    );
+  }
+
+  if (summary.functionCount) {
+    addSummaryRow(
+      "Functions",
+      `${summary.functionCount} total / ${summary.unsafeFunctionCount || 0} unsafe`
+    );
+  }
+
+  if (summary.inherentImplementationCount) {
+    addSummaryRow("Inherent impls", summary.inherentImplementationCount);
+  }
+
+  if (summary.traitImplementationCount) {
+    addSummaryRow("Trait impls", summary.traitImplementationCount);
+  }
+
+  if (
+    summary.autoTraitImplementationCount ||
+    summary.blanketImplementationCount
+  ) {
+    addSummaryRow(
+      "Other impls",
+      `${summary.autoTraitImplementationCount || 0} auto / ` +
+        `${summary.blanketImplementationCount || 0} blanket`
+    );
+  }
+
+  if (summary.experimentalCount) {
+    addSummaryRow("Experimental", summary.experimentalCount);
+  }
+
+  statusEl.hidden = true;
+  summaryEl.hidden = false;
 }
 
 // Ask the active tab's content script how many classified items it found.
@@ -30,14 +96,7 @@ function refreshCount() {
         setStatus("Reload the docs page if nothing happens.");
         return;
       }
-      const experimentalCount = res.experimentalCount || 0;
-      const unsafeCount = res.unsafeCount || 0;
-      const safeCount = res.safeCount || 0;
-      setStatus(
-        `${safeCount} safe API${safeCount === 1 ? "" : "s"}, ` +
-          `${unsafeCount} unsafe API${unsafeCount === 1 ? "" : "s"}, ` +
-          `${experimentalCount} experimental item${experimentalCount === 1 ? "" : "s"}.`
-      );
+      renderSummary(res);
     });
   });
 }

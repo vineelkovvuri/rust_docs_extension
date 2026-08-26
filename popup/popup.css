@@ -54,6 +54,41 @@ h1 {
   min-height: 16px;
 }
 
+.status[hidden],
+.summary[hidden] {
+  display: none;
+}
+
+.summary {
+  margin: 12px 0 0;
+  padding: 8px 10px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 11px;
+}
+
+.summary-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 4px 0;
+}
+
+.summary-row + .summary-row {
+  border-top: 1px solid var(--border);
+}
+
+.summary dt {
+  color: var(--muted);
+}
+
+.summary dd {
+  margin: 0;
+  text-align: right;
+  font-weight: 600;
+}
+
 .hint {
   font-size: 11px;
   color: var(--muted);
